@@ -4,58 +4,58 @@ import java.util.ArrayList;
 
 public class CajasEjecucion {
     public static void main(String[] args) {
-        Caja caja1 = new Caja(1);
-        Caja caja2 = new Caja(2);
-        Caja caja3 = new Caja(3);
+        // Creamos el objeto a compartir entre los hilos
+        Cola cola = new Cola();
 
-        HiloCliente cli1 = new HiloCliente(1,caja1);
-        HiloCliente cli2 = new HiloCliente(2,caja1);
-        HiloCliente cli3 = new HiloCliente(3,caja1);
-        HiloCliente cli4 = new HiloCliente(4,caja1);
-        HiloCliente cli5 = new HiloCliente(5,caja1);
-        HiloCliente cli6 = new HiloCliente(6,caja1);
-        HiloCliente cli7 = new HiloCliente(7,caja1);
-        HiloCliente cli8 = new HiloCliente(8,caja1);
-        HiloCliente cli9 = new HiloCliente(9,caja1);
-        HiloCliente cli10 = new HiloCliente(10,caja1);
-        HiloCliente cli11 = new HiloCliente(11,caja1);
-        HiloCliente cli12 = new HiloCliente(12,caja1);
-        HiloCliente cli13 = new HiloCliente(13,caja1);
-        HiloCliente cli14 = new HiloCliente(14,caja1);
-        HiloCliente cli15 = new HiloCliente(15,caja1);
+        // Creamos los hilos productores
+        Caja caja1 = new Caja(1, cola);
+        Caja caja2 = new Caja(2, cola);
+        Caja caja3 = new Caja(3, cola);
 
-        Thread h1 = new Thread(cli1);
-        Thread h2 = new Thread(cli2);
-        Thread h3 = new Thread(cli3);
-        Thread h4 = new Thread(cli4);
-        Thread h5 = new Thread(cli5);
-        Thread h6 = new Thread(cli6);
-        Thread h7 = new Thread(cli7);
-        Thread h8 = new Thread(cli8);
-        Thread h9 = new Thread(cli9);
-        Thread h10 = new Thread(cli10);
-        Thread h11 = new Thread(cli11);
-        Thread h12 = new Thread(cli12);
-        Thread h13 = new Thread(cli13);
-        Thread h14 = new Thread(cli14);
-        Thread h15 = new Thread(cli15);
+        // Creamos los hilos consumidores en un ArrayList para tener un orden de ejecución después
+        ArrayList<HiloCliente> clientes = new ArrayList<>();
+        clientes.add(new HiloCliente(1,cola));
+        clientes.add(new HiloCliente(2,cola));
+        clientes.add(new HiloCliente(3,cola));
+        clientes.add(new HiloCliente(4,cola));
+        clientes.add(new HiloCliente(5,cola));
+        clientes.add(new HiloCliente(6,cola));
+        clientes.add(new HiloCliente(7,cola));
+        clientes.add(new HiloCliente(8,cola));
+        clientes.add(new HiloCliente(9,cola));
+        clientes.add(new HiloCliente(10,cola));
+        clientes.add(new HiloCliente(11,cola));
+        clientes.add(new HiloCliente(12,cola));
+        clientes.add(new HiloCliente(13,cola));
+        clientes.add(new HiloCliente(14,cola));
+        clientes.add(new HiloCliente(15,cola));
 
-        h1.start();
-        h2.start();
-        h3.start();
-        h4.start();
-        h5.start();
-        h6.start();
-        h7.start();
-        h8.start();
-        h9.start();
-        h10.start();
-        h11.start();
-        h12.start();
-        h13.start();
-        h14.start();
-        h15.start();
+        // Arrancamos los hilos productores
+        caja1.start();
+        caja2.start();
+        caja3.start();
 
+        // Iniciamos uno a uno en orden los hilos consumidores y hasta que el anterior no termine su ejecucion, no inicia el siguiente
+        for (HiloCliente cliAct : clientes) {
+            cliAct.start();
+            try {
+                cliAct.join();
+            } catch (InterruptedException e) { }
+        }
+
+        // Seteamos la variable de cada caja a false la cual hace que su bucle termine, por lo tanto terminarán
+        caja1.setEstaDisponible(false);
+        caja2.setEstaDisponible(false);
+        caja3.setEstaDisponible(false);
+
+        // Por si acaso, hacemos join para que no termine el main antes
+        try {
+            caja1.join();
+            caja2.join();
+            caja3.join();
+        }catch(Exception e){}
+
+        // Mensajito final
         System.out.println("Supermercado cerrado");
     }
 }

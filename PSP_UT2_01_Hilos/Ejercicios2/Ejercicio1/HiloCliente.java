@@ -1,28 +1,18 @@
 package Ejercicios2.Ejercicio1;
 
-public class HiloCliente implements Runnable{
-    private int numCli;
-    private boolean haSidoAtendido;
-    private Caja c;
+// CLASE CONSUMIDORA
 
-    public HiloCliente(int numCli, Caja c) {
+public class HiloCliente extends Thread {
+    private int numCli; // ID del cliente
+    private Cola cola; // Objeto compartido con productores
+
+    public HiloCliente(int numCli, Cola cola) {
         this.numCli = numCli;
-        this.c = c;
-        haSidoAtendido = false;
+        this.cola = cola;
     }
 
+    // Simplemente consume
     public void run() {
-
-        do {
-            if (c.isEstaDisponible()) {
-                c.procesarPago(numCli);
-            } else {
-                try {
-                    wait();
-                } catch (Exception e) {}
-            }
-        } while (haSidoAtendido);
-
-
+        cola.get(numCli);
     }
 }

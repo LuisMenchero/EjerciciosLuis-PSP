@@ -1,31 +1,32 @@
 package Ejercicios2.Ejercicio1;
 
-import static java.lang.Thread.sleep;
+// CLASE PRODUCTORA
 
-public class Caja {
-   // private Cola cola;
-    private boolean estaDisponible;
-    private int numCaja;
+public class Caja extends Thread{
+    private int numCaja; // ID de la caja
+    private boolean estaDisponible; // Para terminar el bucle cuando quiera / apagar la caja
+    private Cola cola; // Objeto conpartido con los consumidores
 
-    public Caja(int numCaja) {
+    public Caja(int numCaja, Cola cola) {
         this.numCaja = numCaja;
-     //   this.cola = cola;
         estaDisponible = true;
+        this.cola = cola;
     }
 
-    public synchronized void procesarPago(int numCLi) {
-        System.out.println("Caja " + numCaja + " atendiendo al cliente " + numCLi);
-
-        try {
-            sleep(5000);
-        }catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        } ;
-
-        System.out.println("Caja " + numCaja + " terminó con el cliente " + numCLi);
+    // Las cajas simulan que atienden
+    public void run() {
+        while (estaDisponible) {
+            int numCliente = cola.put(numCaja);
+            System.out.println("Caja " + numCaja + " atendiendo al cliente " + numCliente);
+            try {
+                sleep(5000);
+            } catch (InterruptedException e) {
+            }
+            System.out.println("Caja " + numCaja + " terminó con el cliente " + numCliente);
+        }
     }
 
-    public boolean isEstaDisponible() {
-        return estaDisponible;
+    public void setEstaDisponible(boolean estaDisponible) {
+        this.estaDisponible = estaDisponible;
     }
 }
